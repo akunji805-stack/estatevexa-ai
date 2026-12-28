@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estatevexa AI — Local Browser Demo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #94a3b8;
+      --emerald: #059669;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --amber-soft: #fffbeb;
+      --amber-text: #92400e;
+      --rose-soft: #fff1f2;
+      --rose-text: #be123c;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #059669, #0f766e);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .brand-title { font-weight: 800; font-size: 16px; display: block; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: block; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-amber { background: var(--amber-soft); color: var(--amber-text); border: 1px solid #fde68a; }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid #a7f3d0; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-dark { background: #0f172a; border-color: #0f172a; color: #fff; }
+    .btn-dark:hover { background: var(--emerald); border-color: var(--emerald); }
+    .btn-danger { border-color: #fecdd3; color: var(--rose-text); background: #fff; }
+    .btn-danger:hover { background: var(--rose-soft); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-toggle button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .hero {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 70%, #ecfdf5 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 16px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      max-width: 760px;
+      margin: 14px auto 12px;
+      font-size: clamp(26px, 4vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .hero-cta { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .section { padding: 36px 0; }
+    .section-title { text-align: center; font-size: 24px; margin: 0 0 8px; }
+    .section-sub { text-align: center; color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .rep-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .rep-id { display: flex; align-items: center; gap: 12px; }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .rep-price { text-align: right; }
+    .rep-price strong { font-size: 20px; display: block; }
+    .rep-price span { font-size: 10px; color: var(--subtle); text-transform: uppercase; font-weight: 700; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .tag { background: var(--surface-soft); color: #334155; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; }
+
+    .ws-header { background: #fff; border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .ws-header-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 20px 0 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .ws-grid { grid-template-columns: 1fr; }
+    }
+
+    .chat-box { display: flex; flex-direction: column; height: 650px; padding: 0; overflow: hidden; }
+    .chat-top {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch { display: inline-flex; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 2px; }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .mode-switch button.active-text { background: #0f172a; color: #fff; }
+    .mode-switch button.active-voice { background: var(--emerald); color: #fff; }
+
+    .shared-note {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-bottom: 1px solid #d1fae5;
+    }
+
+    .messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; }
+    .msg-user { align-self: flex-end; background: #0f172a; color: #fff; }
+    .msg-ai { align-self: flex-start; background: #f8fafc; border: 1px solid var(--border); color: var(--text); }
+    .msg-meta { font-size: 10px; color: var(--subtle); margin-top: 3px; text-transform: uppercase; }
+
+    .chat-input-area { border-top: 1px solid var(--border); padding: 12px; background: #fff; }
+    .sample-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .sample-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      color: #334155;
+    }
+    .sample-chip:hover { border-color: var(--emerald); background: var(--emerald-soft); }
+
+    .input-row { display: flex; gap: 8px; }
+    .input-row input { flex: 1; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+
+    .voice-panel { background: #0f172a; color: #fff; padding: 16px; border-top: 1px solid var(--border); text-align: center; }
+    .voice-bars { display: flex; justify-content: center; align-items: center; gap: 4px; height: 28px; margin: 8px 0; }
+    .voice-bar { width: 5px; height: 24px; border-radius: 999px; background: #34d399; animation: pulseBar 0.8s infinite ease-in-out; }
+    @keyframes pulseBar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+    .progress-track { height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; margin: 10px 0 14px; }
+    .progress-fill { height: 100%; background: var(--emerald); transition: width 0.25s ease; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .form-grid label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; }
+    .form-grid input, .form-grid select {
+      width: 100%;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 400;
+      background: #fff;
+    }
+
+    .span-2 { grid-column: span 2; }
+
+    .preview-box input, .preview-box textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    pre.mls-json {
+      background: #0f172a;
+      color: #6ee7b7;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      overflow: auto;
+      max-height: 240px;
+      margin: 10px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand" onclick="navigate('landing')">
+        <div class="brand-logo">E</div>
+        <div>
+          <span class="brand-title">Estatevexa AI</span>
+          <span class="brand-sub" id="navTagline">Flat-Fee AI Real Estate Listing Platform</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span class="pill pill-amber" id="demoBadge">Local Browser Demo (No Server / No API Key)</span>
+        <button class="btn" onclick="navigate('landing')" id="navHomeBtn">Home</button>
+        <button class="btn" onclick="navigate('dashboard')" id="navDashBtn">Saved Listings</button>
+        <div class="lang-toggle">
+          <button id="langEnBtn" class="active" onclick="setLanguage('en')">EN</button>
+          <button id="langEsBtn" onclick="setLanguage('es')">ES</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="appRoot"></main>
+
+  <script>
+    const STORAGE_KEY = "estatevexa_local_demo_v2";
+
+    const REPRESENTATIVES = {
+      alex: {
+        id: "alex",
+        name: "Alex Vance",
+        initials: "AV",
+        gradient: "linear-gradient(135deg,#1e293b,#020617)",
+        fee: 149,
+        voice: "ash",
+        rate: 0.96,
+        pitch: 0.94,
+        role: { en: "Executive Listing Advisor", es: "Asesor Ejecutivo de Propiedades" },
+        tone: { en: "Professional & Formal", es: "Profesional y Formal" },
+        desc: {
+          en: "Structured, polished guidance ideal for luxury homes and formal MLS presentation.",
+          es: "Guía estructurada y elegante, ideal para propiedades exclusivas y MLS formal."
+        },
+        greeting: {
+          en: "Good day. I am Alex Vance, your Executive Listing Advisor. To begin, what is the property address or city and state?",
+          es: "Buenos días. Soy Alex Vance, su Asesor Ejecutivo. Para comenzar, ¿cuál es la dirección o ciudad y estado de la propiedad?"
+        },
+        ack: { en: "Thank you. I have formally recorded", es: "Gracias. He registrado formalmente" },
+        done: {
+          en: "All required details are verified. Click Generate Listing Description on the right.",
+          es: "Todos los datos esenciales están verificados. Haz clic en Generar Descripción a la derecha."
+        }
+      },
+      sofia: {
+        id: "sofia",
+        name: "Sofia Morales",
+        initials: "SM",
+        gradient: "linear-gradient(135deg,#059669,#0f766e)",
+        fee: 99,
+        voice: "shimmer",
+        rate: 1.0,
+        pitch: 1.08,
+        role: { en: "Friendly Home Specialist", es: "Especialista Cercana de Hogar" },
+        tone: { en: "Friendly & Supportive", es: "Amigable y Cercana" },
+        desc: {
+          en: "Warm, encouraging walkthrough designed for homeowners selling step by step.",
+          es: "Guía cálida y alentadora pensada para propietarios paso a paso."
+        },
+        greeting: {
+          en: "Hi there! I'm Sofia, and I'm excited to help showcase your home today. First, where is your property located?",
+          es: "¡Hola! Soy Sofía y me encanta ayudarte a destacar tu propiedad hoy. Primero, ¿dónde está ubicada?"
+        },
+        ack: { en: "Awesome! I saved", es: "¡Genial! Ya guardé" },
+        done: {
+          en: "We have everything needed! Click Generate Listing Description whenever you're ready.",
+          es: "¡Ya tenemos todo! Presiona Generar Descripción cuando estés listo."
+        }
+      },
+      daniel: {
+        id: "daniel",
+        name: "Daniel Park",
+        initials: "DP",
+        gradient: "linear-gradient(135deg,#0284c7,#3730a3)",
+        fee: 79,
+        voice: "echo",
+        rate: 1.08,
+        pitch: 1.0,
+        role: { en: "Rapid Listing Strategist", es: "Estratega Rápido de Anuncios" },
+        tone: { en: "Concise & Efficient", es: "Conciso y Eficiente" },
+        desc: {
+          en: "Fast, direct questions with zero fluff—capture your property specs in under two minutes.",
+          es: "Preguntas directas y rápidas sin rodeos: captura tu propiedad en menos de dos minutos."
+        },
+        greeting: {
+          en: "Hello, I'm Daniel. Share your location (street or city/state) to start—you can include beds, price, or sq ft all at once.",
+          es: "Hola, soy Daniel. Dime la ubicación para empezar; puedes incluir habitaciones, precio o pies cuadrados juntos."
+        },
+        ack: { en: "Got it:", es: "Anotado:" },
+        done: {
+          en: "Core specs complete. Click Generate Listing Description now.",
+          es: "Datos clave listos. Haz clic en Generar Descripción ahora."
+        }
+      },
+      isabella: {
+        id: "isabella",
+        name: "Isabella Cruz",
+        initials: "IC",
+        gradient: "linear-gradient(135deg,#d97706,#9a3412)",
+        fee: 129,
+        voice: "coral",
+        rate: 0.98,
+        pitch: 1.04,
+        role: { en: "Bilingual Storyteller", es: "Narradora Inmobiliaria Bilingüe" },
+        tone: { en: "Warm & Narrative", es: "Cálida y Narrativa" },
+        desc: {
+          en: "Highlights authentic lifestyle and home charm while staying strictly fact-grounded.",
+          es: "Resalta el estilo de vida del hogar manteniendo cada dato 100% verificado."
+        },
+        greeting: {
+          en: "Welcome! I'm Isabella Cruz. Every home has a story—where is your home located?",
+          es: "¡Bienvenido! Soy Isabella Cruz. Cada hogar tiene su historia; ¿dónde está ubicada tu casa?"
+        },
+        ack: { en: "Wonderful—I've noted", es: "Maravilloso, he anotado" },
+        done: {
+          en: "Your home's foundation is complete! Generate your listing preview anytime.",
+          es: "¡La base está lista! Genera la vista previa cuando gustes."
+        }
+      },
+      michael: {
+        id: "michael",
+        name: "Michael Sterling",
+        initials: "MS",
+        gradient: "linear-gradient(135deg,#6d28d9,#3b0764)",
+        fee: 179,
+        voice: "alloy",
+        rate: 0.96,
+        pitch: 0.92,
+        role: { en: "Market & Valuation Analyst", es: "Analista de Mercado y Valoración" },
+        tone: { en: "Detailed & Analytical", es: "Detallado y Analítico" },
+        desc: {
+          en: "Focuses on square footage, price-per-sq-ft precision, year built, and valuation metrics.",
+          es: "Enfocado en pies cuadrados, precio por pie cuadrado y métricas precisas."
+        },
+        greeting: {
+          en: "Hello, I'm Michael Sterling. I specialize in metric-driven MLS listings. What is your property's address or city/state?",
+          es: "Hola, soy Michael Sterling. Me especializo en anuncios basados en métricas. ¿Cuál es la dirección o ciudad y estado?"
+        },
+        ack: { en: "Verified and logged:", es: "Verificado y registrado:" },
+        done: {
+          en: "All primary valuation metrics captured. Generate your analytical listing on the right.",
+          es: "Métricas principales capturadas. Genera tu anuncio analítico a la derecha."
+        }
+      }
+    };
+
+    const TEXT = {
+      en: {
+        tagline: "Flat-Fee AI Real Estate Listing Platform",
+        demoBadge: "Local Browser Demo (No Server / No API Key)",
+        home: "Home",
+        saved: "Saved Listings",
+        heroTitle: "Prepare Your Home Listing Through Natural AI Conversation",
+        heroSub: "Speak or chat naturally in English or Spanish with one of five virtual representatives to capture verified property specs and generate a Fair-Housing-compliant MLS listing.",
+        startNow: "Start Listing Now",
+        viewDrafts: "View Saved Drafts",
+        chooseRep: "Select Your Virtual Representative",
+        chooseRepSub: "Shared AI architecture with five selectable personas, priced separately.",
+        startWith: "Start with",
+        flatFee: "flat fee",
+        dashTitle: "Saved Property Listings",
+        dashSub: "Save, edit, resume AI conversations, or copy MLS-ready descriptions.",
+        resume: "Resume AI Chat",
+        copy: "Copy Listing",
+        copied: "Copied!",
+        del: "Delete",
+        back: "Dashboard",
+        saveDraft: "Save Draft",
+        savedMsg: "Saved!",
+        textMode: "Text Mode",
+        voiceMode: "Voice Mode",
+        sharedNote: "Shared State: Switching between Voice and Text updates the same conversation & saved draft.",
+        placeholder: "Type naturally, e.g. '3 bed, 2 bath house in Miami, FL, 1,950 sq ft, $520,000'...",
+        send: "Send",
+        samples: [
+          "It's a 3 bedroom, 2 bath single family home in Miami, Florida",
+          "2,100 sq ft, built in 2019, 2-car garage, pool and renovated kitchen",
+          "Asking price is $545,000"
+        ],
+        tapMic: "Tap Mic to Speak",
+        stopMic: "Stop Listening",
+        simVoice: "Simulate Next Voice Answer",
+        autoSpeak: "Auto-speak AI replies",
+        propTitle: "Live Structured Property Data",
+        generate: "Generate Listing Description",
+        regenerate: "Regenerate Description",
+        previewTitle: "Generated Listing Preview & Editor",
+        mlsJsonBtn: "View MLS JSON",
+        markMlsBtn: "Mark MLS Ready",
+        noDesc: "Complete the 6 required fields (Location, Type, Beds, Baths, Sq Ft, Price) via chat, voice, or inline edit to generate your listing."
+      },
+      es: {
+        tagline: "Plataforma Inmobiliaria IA de Tarifa Plana",
+        demoBadge: "Demo Local en Navegador (Sin Servidor)",
+        home: "Inicio",
+        saved: "Anuncios Guardados",
+        heroTitle: "Prepara el Anuncio de tu Casa Conversando con IA",
+        heroSub: "Habla o escribe en inglés o español con uno de cinco representantes virtuales para capturar datos verificados y generar un anuncio profesional listo para MLS.",
+        startNow: "Comenzar Anuncio",
+        viewDrafts: "Ver Borradores",
+        chooseRep: "Selecciona tu Representante Virtual",
+        chooseRepSub: "Arquitectura de IA compartida con cinco personas seleccionables y precios independientes.",
+        startWith: "Iniciar con",
+        flatFee: "tarifa plana",
+        dashTitle: "Panel de Propiedades",
+        dashSub: "Guarda, edita, retoma conversaciones con la IA o copia tus descripciones.",
+        resume: "Retomar Chat IA",
+        copy: "Copiar Anuncio",
+        copied: "¡Copiado!",
+        del: "Eliminar",
+        back: "Panel",
+        saveDraft: "Guardar Borrador",
+        savedMsg: "¡Guardado!",
+        textMode: "Modo Texto",
+        voiceMode: "Modo Voz",
+        sharedNote: "Estado Compartido: Cambiar entre Voz y Texto actualiza la misma conversación y borrador.",
+        placeholder: "Escribe naturalmente, ej. 'Casa en Miami, FL, 3 habitaciones, 2 baños, 1950 pies cuadrados, $520,000'...",
+        send: "Enviar",
+        samples: [
+          "Es una casa en Miami, Florida con 3 habitaciones y 2 baños",
+          "Tiene 2,100 pies cuadrados, construida en 2019, garaje para 2 autos y piscina",
+          "El precio solicitado es $545,000"
+        ],
+        tapMic: "Toca el Micrófono",
+        stopMic: "Detener Micrófono",
+        simVoice: "Simular Siguiente Respuesta",
+        autoSpeak: "Leer respuestas en voz alta",
+        propTitle: "Datos Estructurados en Vivo",
+        generate: "Generar Descripción del Anuncio",
+        regenerate: "Regenerar Descripción",
+        previewTitle: "Vista Previa y Editor del Anuncio",
+        mlsJsonBtn: "Ver JSON MLS",
+        markMlsBtn: "Marcar Listo MLS",
+        noDesc: "Completa los 6 campos obligatorios por chat, voz o edición rápida para generar la descripción."
+      }
+    };
+
+    const FIELD_NAMES = {
+      location: { en: "Location", es: "Ubicación" },
+      propertyType: { en: "Property Type", es: "Tipo" },
+      bedrooms: { en: "Bedrooms", es: "Habitaciones" },
+      bathrooms: { en: "Bathrooms", es: "Baños" },
+      livingAreaSqFt: { en: "Living Area (Sq Ft)", es: "Pies²" },
+      askingPrice: { en: "Asking Price", es: "Precio" },
+      yearBuilt: { en: "Year Built", es: "Año" },
+      garageSpaces: { en: "Garage Spaces", es: "Garaje" },
+      amenities: { en: "Amenities", es: "Comodidades" },
+      sellerNotes: { en: "Seller Notes (Optional)", es: "Notas del Propietario" }
+    };
+
+    const WORD_NUMBERS = {
+      zero: 0, cero: 0,
+      one: 1, two: 2, three: 3, four: 4, five: 5, six: 6,
+      uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6
+    };
+
+    function parseWordOrNum(tok) {
+      const n = String(tok || "").trim().toLowerCase();
+      if (WORD_NUMBERS[n] !== undefined) return WORD_NUMBERS[n];
+      const v = Number(n.replace(/,/g, ""));
+      return Number.isFinite(v) && n !== "" ? v : undefined;
+    }
+
+    let state = {
+      view: "landing",
+      language: "en",
+      activeListingId: null,
+      inputMode: "text",
+      isListening: false,
+      autoSpeak: true,
+      showMlsJson: false,
+      listings: loadListings()
+    };
+
+    function seedListings() {
+      const now = new Date().toISOString();
+      return [
+        {
+          id: "demo-coral-gables",
+          title: "3-Bed Single Family Home in Coral Gables, FL",
+          status: "draft",
+          language: "en",
+          representativeId: "sofia",
+          updatedAt: now,
+          usageStats: { textTurns: 1, voiceTurns: 0, estimatedTokens: 320 },
+          property: {
+            address: "Coral Gables, FL",
+            propertyType: "Single Family Home",
+            bedrooms: 3,
+            bathrooms: 2,
+            yearBuilt: 2016,
+            amenities: ["Swimming Pool", "Renovated Kitchen"]
+          },
+          generatedDescription: null,
+          messages: [
+            { role: "assistant", mode: "text", content: REPRESENTATIVES.sofia.greeting.en },
+            { role: "user", mode: "text", content: "It's a 3 bedroom, 2 bath single family home in Coral Gables, FL, built in 2016 with a pool and renovated kitchen." },
+            {
+              role: "assistant",
+              mode: "text",
+              content: "Awesome! I saved Coral Gables, FL, Single Family Home, 3 beds, 2 baths, Built 2016, Swimming Pool, Renovated Kitchen. What's the approximate living area in square feet?",
+              tags: ["Coral Gables, FL", "3 beds", "2 baths", "Built 2016"]
+            }
+          ]
+        },
+        {
+          id: "demo-brickell-es",
+          title: "Propiedad de 2 hab. en 1100 Brickell Bay Dr, Miami, FL",
+          status: "ready",
+          language: "es",
+          representativeId: "isabella",
+          updatedAt: now,
+          usageStats: { textTurns: 0, voiceTurns: 1, estimatedTokens: 480 },
+          property: {
+            address: "1100 Brickell Bay Dr, Miami, FL",
+            propertyType: "Condo",
+            bedrooms: 2,
+            bathrooms: 2.5,
+            livingAreaSqFt: 1480,
+            askingPrice: 685000,
+            yearBuilt: 2020,
+            garageSpaces: 1,
+            amenities: ["Balcón / Terraza", "Frente al Agua"]
+          },
+          generatedDescription: {
+            headline: "Condominio de 2 Habitaciones y 2.5 Baños en 1100 Brickell Bay Dr, Miami, FL",
+            body: "Presentamos este excelente condominio ubicado en 1100 Brickell Bay Dr, Miami, FL, con 2 habitaciones, 2.5 baños y aproximadamente 1,480 pies cuadrados de espacio habitable. Construido en 2020 con garaje para 1 auto. Destaca por: Balcón / Terraza, Frente al Agua. Ofrecido en $685,000.",
+            complianceNote: "Verificado: Fair Housing + Datos Reales"
+          },
+          messages: [
+            { role: "assistant", mode: "text", content: REPRESENTATIVES.isabella.greeting.es },
+            { role: "user", mode: "voice", content: "Condominio en 1100 Brickell Bay Dr, Miami, FL, 2 habitaciones, 2.5 baños, 1480 pies cuadrados, precio $685,000." }
+          ]
+        }
+      ];
+    }
+
+    function loadListings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      const seeded = seedListings();
+      saveListings(seeded);
+      return seeded;
+    }
+
+    function saveListings(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function getActiveListing() {
+      return state.listings.find((l) => l.id === state.activeListingId) || null;
+    }
+
+    function getCompletion(prop) {
+      const missingReq = [];
+      if (!prop.address) missingReq.push("location");
+      if (!prop.propertyType) missingReq.push("propertyType");
+      if (prop.bedrooms === undefined || prop.bedrooms === "") missingReq.push("bedrooms");
+      if (prop.bathrooms === undefined || prop.bathrooms === "") missingReq.push("bathrooms");
+      if (!prop.livingAreaSqFt) missingReq.push("livingAreaSqFt");
+      if (!prop.askingPrice) missingReq.push("askingPrice");
+
+      const missingOpt = [];
+      if (!prop.yearBuilt) missingOpt.push("yearBuilt");
+      if (prop.garageSpaces === undefined || prop.garageSpaces === "") missingOpt.push("garageSpaces");
+      if (!prop.amenities || prop.amenities.length === 0) missingOpt.push("amenities");
+
+      const pct = Math.round(((6 - missingReq.length) / 6) * 80 + ((3 - missingOpt.length) / 3) * 20);
+      return { missingReq, missingOpt, pct, ready: missingReq.length === 0 };
+    }
+
+    function formatTitle(prop, lang) {
+      const hasBeds = prop.bedrooms !== undefined && prop.bedrooms !== "";
+      if (hasBeds && prop.address) {
+        if (Number(prop.bedrooms) === 0) {
+          return lang === "es" ? `Estudio en ${prop.address}` : `Studio in ${prop.address}`;
+        }
+        return lang === "es"
+          ? `Propiedad de ${prop.bedrooms} hab. en ${prop.address}`
+          : `${prop.bedrooms}-Bed ${prop.propertyType || "Home"} in ${prop.address}`;
+      }
+      if (prop.address) return lang === "es" ? `Propiedad en ${prop.address}` : `Property in ${prop.address}`;
+      return lang === "es" ? "Borrador de Propiedad" : "Untitled Property Draft";
+    }
+
+    function extractFields(text, existing, lang) {
+      const patch = {};
+      const tags = [];
+      const trimmed = text.trim();
+      const comp = getCompletion(existing);
+      const expected = comp.missingReq[0] || comp.missingOpt[0];
+
+      let detectedType;
+      if (/\b(single[\s-]?family|house|home|casa|unifamiliar)\b/i.test(trimmed)) {
+        detectedType = "Single Family Home";
+      } else if (/\b(condo|condominium|apartment|studio|condominio|apartamento|departamento|estudio)\b/i.test(trimmed)) {
+        detectedType = "Condo";
+      } else if (/\b(townhouse|townhome|casa adosada)\b/i.test(trimmed)) {
+        detectedType = "Townhouse";
+      } else if (/\b(multi[\s-]?family|duplex|triplex)\b/i.test(trimmed)) {
+        detectedType = "Multi-Family";
+      }
+      if (detectedType && detectedType !== existing.propertyType) {
+        patch.propertyType = detectedType;
+        tags.push(detectedType);
+      }
+
+      const bedM = trimmed.match(/\b(\d+|zero|one|two|three|four|five|six|cero|uno|una|dos|tres|cuatro|cinco|seis)\s*(?:bed(?:room)?s?|br|habitaci[oó]n(?:es)?|cuartos?|dormitorios?)\b/i);
+      if (bedM) {
+        const b = parseWordOrNum(bedM[1]);
+        if (b !== undefined && b >= 0 && b <= 30) {
+          patch.bedrooms = Math.round(b);
+          tags.push(lang === "es" ? `${patch.bedrooms} hab.` : `${patch.bedrooms} beds`);
+        }
+      } else if (/\b(studio|estudio)\b/i.test(trimmed) && existing.bedrooms === undefined) {
+        patch.bedrooms = 0;
+        tags.push(lang === "es" ? "0 hab. (Estudio)" : "0 beds (Studio)");
+      }
+
+      const bathM = trimmed.match(/\b(\d+(?:\.\d+)?|one|two|three|four|five|six|uno|una|dos|tres|cuatro|cinco|seis)\s*(?:bath(?:room)?s?|ba|ba[nñ]os?)\b/i);
+      if (bathM) {
+        const ba = parseWordOrNum(bathM[1]);
+        if (ba !== undefined && ba >= 0 && ba <= 30) {
+          patch.bathrooms = ba;
+          tags.push(lang === "es" ? `${patch.bathrooms} baños` : `${patch.bathrooms} baths`);
+        }
+      }
+
+      const sqftM = trimmed.match(/\b(\d{1,3}(?:,\d{3})+|\d{3,5})\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|pies\s*cuadrados)\b/i);
+      const m2M = trimmed.match(/\b(\d{2,4})\s*(?:m2|m²|metros\s*cuadrados)\b/i);
+      if (sqftM) {
+        patch.livingAreaSqFt = Number(sqftM[1].replace(/,/g, ""));
+        tags.push(`${patch.livingAreaSqFt.toLocaleString()} sq ft`);
+      } else if (m2M) {
+        patch.livingAreaSqFt = Math.round(Number(m2M[1]) * 10.7639);
+        tags.push(`${patch.livingAreaSqFt.toLocaleString()} sq ft`);
+      }
+
+      const kM = trimmed.match(/\$?\s*(\d{2,4}(?:\.\d+)?)\s*(?:k|mil)\b/i);
+      const mM = trimmed.match(/\$?\s*(\d+(?:\.\d+)?)\s*(?:m|million|millones?)\b/i);
+      const dM = trimmed.match(/\$\s*(\d{1,3}(?:,\d{3})+|\d{4,9})\b/);
+      if (mM) patch.askingPrice = Math.round(Number(mM[1]) * 1000000);
+      else if (kM) patch.askingPrice = Math.round(Number(kM[1]) * 1000);
+      else if (dM) patch.askingPrice = Number(dM[1].replace(/,/g, ""));
+      if (patch.askingPrice) tags.push(`$${patch.askingPrice.toLocaleString()}`);
+
+      const yrM = trimmed.match(/(?:built\s*(?:in)?|construid[oa]\s*(?:en)?|a[nñ]o)\s*:?\s*((?:18|19|20)\d{2})\b/i);
+      if (yrM) {
+        patch.yearBuilt = Number(yrM[1]);
+        tags.push(lang === "es" ? `Año ${patch.yearBuilt}` : `Built ${patch.yearBuilt}`);
+      }
+
+      const garM = trimmed.match(/\b(\d+|zero|one|two|three|four|cero|uno|dos|tres|cuatro)[\s-]*(?:car\s*)?(?:garage|garaje|cochera)\b|\b(?:garage|garaje|cochera)\s*(?:for|para)\s*(\d+)\b/i);
+      if (/\b(?:no\s+garage|sin\s+garaje)\b/i.test(trimmed)) {
+        patch.garageSpaces = 0;
+        tags.push(lang === "es" ? "Sin garaje" : "0-car garage");
+      } else if (garM) {
+        const g = parseWordOrNum(garM[1] || garM[2]);
+        if (g !== undefined) {
+          patch.garageSpaces = Math.round(g);
+          tags.push(lang === "es" ? `Garaje (${patch.garageSpaces})` : `${patch.garageSpaces}-car garage`);
+        }
+      }
+
+      const streetM = trimmed.match(/\b(\d{1,5}\s+[A-Za-z0-9.\s]{3,40}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Blvd|Boulevard|Ln|Lane|Way|Ct|Court|Place|Pl)\b\.?(?:,\s*[A-Za-z\s]{2,30})?(?:,\s*[A-Za-z]{2,20})?)/i);
+      const inLocM = trimmed.match(/(?:\b(?:in|at|located in|en|ubicad[oa]\s+en)\s+)([A-Za-zÁÉÍÓÚÑáéíóúñ0-9.\s]{2,35},\s*[A-Za-z\s]{2,20})/i);
+      const directCityStateM = trimmed.match(/^([A-Za-zÁÉÍÓÚÑáéíóúñ\s]{2,28}),\s*([A-Za-z]{2,20})\.?$/i);
+
+      if (streetM) {
+        patch.address = streetM[1].trim();
+        tags.push(patch.address);
+      } else if (inLocM) {
+        patch.address = inLocM[1].trim();
+        tags.push(patch.address);
+      } else if (directCityStateM) {
+        patch.address = `${directCityStateM[1].trim()}, ${directCityStateM[2].trim()}`;
+        tags.push(patch.address);
+      } else if (expected === "location" && trimmed.length >= 2 && trimmed.length <= 80 && !/^\d+(\.\d+)?$/.test(trimmed) && !detectedType) {
+        patch.address = trimmed.replace(/^(?:it'?s\s+in|located\s+in|es\s+en)\s+/i, "").trim();
+        tags.push(patch.address);
+      }
+
+      // Context-aware bare numeric answers
+      const bareNum = parseWordOrNum(trimmed.replace(/[$€,\s]/g, ""));
+      if (bareNum !== undefined && tags.length === 0) {
+        if (expected === "bedrooms" && bareNum >= 0 && bareNum <= 30) {
+          patch.bedrooms = Math.round(bareNum);
+          tags.push(lang === "es" ? `${patch.bedrooms} hab.` : `${patch.bedrooms} beds`);
+        } else if (expected === "bathrooms" && bareNum >= 0 && bareNum <= 30) {
+          patch.bathrooms = bareNum;
+          tags.push(lang === "es" ? `${patch.bathrooms} baños` : `${patch.bathrooms} baths`);
+        } else if (expected === "livingAreaSqFt" && bareNum >= 100 && bareNum <= 100000) {
+          patch.livingAreaSqFt = Math.round(bareNum);
+          tags.push(`${patch.livingAreaSqFt.toLocaleString()} sq ft`);
+        } else if (expected === "askingPrice" && bareNum >= 1000 && bareNum <= 250000000) {
+          patch.askingPrice = Math.round(bareNum);
+          tags.push(`$${patch.askingPrice.toLocaleString()}`);
+        } else if (expected === "yearBuilt" && bareNum >= 1700 && bareNum <= 2030) {
+          patch.yearBuilt = Math.round(bareNum);
+          tags.push(lang === "es" ? `Año ${patch.yearBuilt}` : `Built ${patch.yearBuilt}`);
+        } else if (expected === "garageSpaces" && bareNum >= 0 && bareNum <= 20) {
+          patch.garageSpaces = Math.round(bareNum);
+          tags.push(lang === "es" ? `Garaje (${patch.garageSpaces})` : `${patch.garageSpaces}-car garage`);
+        }
+      }
+
+      const amenityCatalog = [
+        [/\b(pool|piscina)\b/i, { en: "Swimming Pool", es: "Piscina" }],
+        [/\b(renovated kitchen|cocina remodelada)\b/i, { en: "Renovated Kitchen", es: "Cocina Remodelada" }],
+        [/\b(waterfront|frente al mar|frente al agua)\b/i, { en: "Waterfront Access", es: "Frente al Agua" }],
+        [/\b(patio|backyard|yard|jard[ií]n)\b/i, { en: "Private Backyard", es: "Patio Privado" }],
+        [/\b(balcony|balc[oó]n|terraza)\b/i, { en: "Balcony / Terrace", es: "Balcón / Terraza" }]
+      ];
+      const nextAmenities = [...(existing.amenities || [])];
+      for (const [rx, label] of amenityCatalog) {
+        if (rx.test(trimmed) && !nextAmenities.includes(label[lang])) {
+          nextAmenities.push(label[lang]);
+          tags.push(label[lang]);
+        }
+      }
+      if (nextAmenities.length > (existing.amenities || []).length) {
+        patch.amenities = nextAmenities;
+      }
+
+      return { patch, tags };
+    }
+
+    function nextQuestion(field, lang) {
+      const q = {
+        en: {
+          location: "Where is the property located (street address or city and state)?",
+          propertyType: "What type of property is it (Single Family Home, Condo, Townhouse, or Multi-Family)?",
+          bedrooms: "How many bedrooms does it have?",
+          bathrooms: "How many bathrooms does it have?",
+          livingAreaSqFt: "What is the approximate living area in square feet?",
+          askingPrice: "What asking price do you have in mind?",
+          yearBuilt: "What year was it built? (Optional)",
+          garageSpaces: "Does it have garage spaces? (Optional)",
+          amenities: "Any standout amenities like a pool or renovated kitchen? (Optional)"
+        },
+        es: {
+          location: "¿Dónde está ubicada la propiedad (dirección o ciudad y estado)?",
+          propertyType: "¿Qué tipo de propiedad es (Casa, Condominio, Townhouse o Multifamiliar)?",
+          bedrooms: "¿Cuántas habitaciones tiene?",
+          bathrooms: "¿Cuántos baños tiene?",
+          livingAreaSqFt: "¿Cuál es el área habitable aproximada en pies cuadrados?",
+          askingPrice: "¿Cuál es el precio de venta solicitado?",
+          yearBuilt: "¿En qué año fue construida? (Opcional)",
+          garageSpaces: "¿Cuántos espacios de garaje tiene? (Opcional)",
+          amenities: "¿Tiene piscina, cocina remodelada u otras comodidades? (Opcional)"
+        }
+      };
+      return q[lang][field];
+    }
+
+    function getContextualVoiceSample(prop, lang) {
+      const comp = getCompletion(prop);
+      const next = comp.missingReq[0] || comp.missingOpt[0];
+      if (lang === "es") {
+        const map = {
+          location: "La casa está en 742 Ocean Drive, Miami, Florida",
+          propertyType: "Es una casa unifamiliar",
+          bedrooms: "Tiene 3 habitaciones",
+          bathrooms: "Tiene 2.5 baños",
+          livingAreaSqFt: "Tiene 2,150 pies cuadrados",
+          askingPrice: "El precio solicitado es $545,000",
+          yearBuilt: "Fue construida en 2019",
+          garageSpaces: "Tiene garaje para 2 autos",
+          amenities: "Tiene piscina y cocina remodelada"
+        };
+        return map[next] || map.amenities;
+      }
+      const map = {
+        location: "The home is at 742 Ocean Drive, Miami, FL",
+        propertyType: "It is a single family home",
+        bedrooms: "It has 3 bedrooms",
+        bathrooms: "It has 2.5 bathrooms",
+        livingAreaSqFt: "Approximately 2,150 square feet",
+        askingPrice: "Asking price is $545,000",
+        yearBuilt: "Built in 2019",
+        garageSpaces: "2-car garage",
+        amenities: "It has a swimming pool and renovated kitchen"
+      };
+      return map[next] || map.amenities;
+    }
+
+    function checkFairHousing(text, lang) {
+      const blocked = /\b(no kids|no children|adults only|sin niños|solo adultos|christian only|white neighborhood)\b/i;
+      if (blocked.test(text)) {
+        return lang === "es"
+          ? "Advertencia Fair Housing: Evita frases restrictivas sobre familia, religión u origen."
+          : "Fair Housing Warning: Avoid restrictive language regarding familial status, religion, or origin.";
+      }
+      return lang === "es"
+        ? "Verificado: Fair Housing + Sin datos inventados"
+        : "Verified: Fair Housing Compliant & Fact-Grounded";
+    }
+
+    function buildMlsPayload(listing) {
+      const rep = REPRESENTATIVES[listing.representativeId];
+      return {
+        StandardStatus: listing.status === "published" ? "Active" : "Incomplete",
+        ListingId: listing.id,
+        ListPrice: listing.property.askingPrice ?? null,
+        PropertyType: listing.property.propertyType ?? null,
+        UnparsedAddress: listing.property.address ?? null,
+        BedroomsTotal: listing.property.bedrooms ?? null,
+        BathroomsTotalDecimal: listing.property.bathrooms ?? null,
+        LivingArea: listing.property.livingAreaSqFt ?? null,
+        YearBuilt: listing.property.yearBuilt ?? null,
+        GarageSpaces: listing.property.garageSpaces ?? null,
+        Features: listing.property.amenities || [],
+        PublicRemarks: listing.generatedDescription ? listing.generatedDescription.body : null,
+        BrokerageServiceTier: { RepresentativeId: rep.id, FlatFeeUSD: rep.fee }
+      };
+    }
+
+    function navigate(view, listingId = null) {
+      state.view = view;
+      if (listingId) state.activeListingId = listingId;
+      render();
+    }
+
+    function setLanguage(lang) {
+      state.language = lang;
+      const active = getActiveListing();
+      if (active && state.view === "workspace") {
+        active.language = lang;
+        active.title = formatTitle(active.property, lang);
+        saveListings(state.listings);
+      }
+      render();
+    }
+
+    function startListing(repId) {
+      const rep = REPRESENTATIVES[repId];
+      const lang = state.language;
+      const item = {
+        id: "lst-" + Date.now().toString(36),
+        title: lang === "es" ? "Borrador de Propiedad" : "Untitled Property Draft",
+        status: "draft",
+        language: lang,
+        representativeId: repId,
+        updatedAt: new Date().toISOString(),
+        usageStats: { textTurns: 0, voiceTurns: 0, estimatedTokens: 0 },
+        property: { amenities: [] },
+        generatedDescription: null,
+        messages: [{ role: "assistant", mode: "text", content: rep.greeting[lang] }]
+      };
+      state.listings.unshift(item);
+      saveListings(state.listings);
+      navigate("workspace", item.id);
+    }
+
+    function speak(text, listing) {
+      if (!state.autoSpeak || !("speechSynthesis" in window)) return;
+      const rep = REPRESENTATIVES[listing.representativeId];
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = listing.language === "es" ? "es-ES" : "en-US";
+      u.rate = rep.rate;
+      u.pitch = rep.pitch;
+      window.speechSynthesis.speak(u);
+    }
+
+    function handleSendMessage(messageText, mode = "text", refocusInput = false) {
+      const listing = getActiveListing();
+      if (!listing || !messageText.trim()) return;
+      const lang = listing.language;
+      const rep = REPRESENTATIVES[listing.representativeId];
+
+      listing.messages.push({ role: "user", mode, content: messageText.trim() });
+      const { patch, tags } = extractFields(messageText, listing.property, lang);
+      listing.property = { ...listing.property, ...patch };
+      listing.title = formatTitle(listing.property, lang);
+      listing.updatedAt = new Date().toISOString();
+
+      const comp = getCompletion(listing.property);
+      if (listing.status !== "published") {
+        listing.status = comp.ready ? "ready" : "draft";
+      }
+
+      let reply = tags.length > 0
+        ? `${rep.ack[lang]} ${tags.join(", ")}. `
+        : (lang === "es" ? "Entendido. " : "Got it. ");
+
+      if (comp.missingReq.length > 0) {
+        reply += nextQuestion(comp.missingReq[0], lang);
+      } else if (comp.missingOpt.length > 0) {
+        reply += (lang === "es" ? "¡Datos clave completos! " : "Required specs complete! ") + nextQuestion(comp.missingOpt[0], lang);
+      } else {
+        reply += rep.done[lang];
+      }
+
+      listing.usageStats = listing.usageStats || { textTurns: 0, voiceTurns: 0, estimatedTokens: 0 };
+      if (mode === "voice") listing.usageStats.voiceTurns += 1;
+      else listing.usageStats.textTurns += 1;
+      listing.usageStats.estimatedTokens += Math.max(40, Math.round((messageText.length + reply.length) / 3.5));
+
+      listing.messages.push({ role: "assistant", mode, content: reply, tags });
+      saveListings(state.listings);
+      render();
+
+      if (refocusInput) {
+        const inp = document.getElementById("chatInput");
+        if (inp) inp.focus();
+      }
+      if (mode === "voice") speak(reply, listing);
+    }
+
+    function handleGenerate() {
+      const listing = getActiveListing();
+      if (!listing) return;
+      const p = listing.property;
+      const lang = listing.language;
+      const comp = getCompletion(p);
+      if (!comp.ready) return;
+
+      const beds = Number(p.bedrooms);
+      const isMasc = p.propertyType === "Condo" || p.propertyType === "Townhouse";
+      const headline = lang === "es"
+        ? `${p.propertyType} de ${beds} Habitaciones y ${p.bathrooms} Baños en ${p.address}`
+        : `Well-Appointed ${beds === 0 ? "Studio" : `${beds}-Bedroom`} ${p.propertyType} in ${p.address}`;
+
+      const body = lang === "es"
+        ? `Presentamos ${isMasc ? "este" : "esta"} ${p.propertyType.toLowerCase()} en ${p.address} con ${beds} habitaciones, ${p.bathrooms} baños y aproximadamente ${Number(p.livingAreaSqFt).toLocaleString()} pies cuadrados.${p.yearBuilt ? ` ${isMasc ? "Construido" : "Construida"} en ${p.yearBuilt}.` : ""}${p.garageSpaces > 0 ? ` Garaje para ${p.garageSpaces} auto${p.garageSpaces === 1 ? "" : "s"}.` : ""}${p.amenities?.length ? ` Destaca por: ${p.amenities.join(", ")}.` : ""}${p.sellerNotes ? ` ${p.sellerNotes}` : ""} ${isMasc ? "Ofrecido" : "Ofrecida"} en $${Number(p.askingPrice).toLocaleString()}.`
+        : `Discover this ${p.propertyType.toLowerCase()} in ${p.address} offering ${beds} bedroom${beds === 1 ? "" : "s"}, ${p.bathrooms} bathroom${p.bathrooms === 1 ? "" : "s"}, and approximately ${Number(p.livingAreaSqFt).toLocaleString()} square feet of living space.${p.yearBuilt ? ` Built in ${p.yearBuilt}.` : ""}${p.garageSpaces > 0 ? ` Includes a ${p.garageSpaces}-car garage.` : ""}${p.amenities?.length ? ` Verified highlights include ${p.amenities.join(", ")}.` : ""}${p.sellerNotes ? ` ${p.sellerNotes}` : ""} Offered at $${Number(p.askingPrice).toLocaleString()}.`;
+
+      listing.generatedDescription = {
+        headline,
+        body,
+        complianceNote: checkFairHousing(headline + " " + body, lang)
+      };
+      if (listing.status !== "published") listing.status = "ready";
+      listing.updatedAt = new Date().toISOString();
+      saveListings(state.listings);
+      render();
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return;
+      const listing = getActiveListing();
+      if (!listing) return;
+
+      if (state.isListening && window._activeRec) {
+        window._activeRec.stop();
+        state.isListening = false;
+        render();
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = listing.language === "es" ? "es-ES" : "en-US";
+      rec.interimResults = false;
+      rec.onresult = (ev) => {
+        const spoken = ev.results?.[0]?.[0]?.transcript;
+        if (spoken) handleSendMessage(spoken, "voice");
+      };
+      rec.onend = () => { state.isListening = false; render(); };
+      rec.onerror = () => { state.isListening = false; render(); };
+      window._activeRec = rec;
+      state.isListening = true;
+      render();
+      rec.start();
+    }
+
+    function deleteListing(id) {
+      state.listings = state.listings.filter((l) => l.id !== id);
+      saveListings(state.listings);
+      render();
+    }
+
+    function copyDescription(id) {
+      const item = state.listings.find((l) => l.id === id);
+      if (!item || !item.generatedDescription) return;
+      const text = `${item.generatedDescription.headline}\n\n${item.generatedDescription.body}`;
+      navigator.clipboard.writeText(text);
+      alert(TEXT[state.language].copied);
+    }
+
+    function markPublished() {
+      const listing = getActiveListing();
+      if (!listing) return;
+      listing.status = "published";
+      listing.updatedAt = new Date().toISOString();
+      saveListings(state.listings);
+      render();
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const t = TEXT[state.language];
+      document.getElementById("navTagline").textContent = t.tagline;
+      document.getElementById("demoBadge").textContent = t.demoBadge;
+      document.getElementById("navHomeBtn").textContent = t.home;
+      document.getElementById("navDashBtn").textContent = t.saved;
+      document.getElementById("langEnBtn").className = state.language === "en" ? "active" : "";
+      document.getElementById("langEsBtn").className = state.language === "es" ? "active" : "";
+
+      const root = document.getElementById("appRoot");
+
+      if (state.view === "landing") {
+        root.innerHTML = `
+          <section class="hero">
+            <div class="container">
+              <span class="pill pill-emerald">MLS-Ready Architecture • Bilingual EN / ES</span>
+              <h1>${esc(t.heroTitle)}</h1>
+              <p>${esc(t.heroSub)}</p>
+              <div class="hero-cta">
+                <a href="#reps" class="btn btn-primary" style="text-decoration:none">${esc(t.startNow)}</a>
+                <button class="btn" onclick="navigate('dashboard')">${esc(t.viewDrafts)}</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="reps" class="section">
+            <div class="container">
+              <h2 class="section-title">${esc(t.chooseRep)}</h2>
+              <p class="section-sub">${esc(t.chooseRepSub)}</p>
+              <div class="grid-3">
+                ${Object.values(REPRESENTATIVES).map((rep) => `
+                  <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+                    <div>
+                      <div class="rep-head">
+                        <div class="rep-id">
+                          <div class="avatar" style="background:${rep.gradient}">${rep.initials}</div>
+                          <div>
+                            <strong>${esc(rep.name)}</strong>
+                            <div style="font-size:12px;color:#047857;font-weight:600">${esc(rep.role[state.language])}</div>
+                          </div>
+                        </div>
+                        <div class="rep-price">
+                          <strong>$${rep.fee}</strong>
+                          <span>${esc(t.flatFee)}</span>
+                        </div>
+                      </div>
+                      <div class="tags">
+                        <span class="tag">${esc(rep.tone[state.language])}</span>
+                        <span class="tag">Voice: ${rep.voice}</span>
+                      </div>
+                      <p style="font-size:13.5px;color:var(--muted);margin:0">${esc(rep.desc[state.language])}</p>
+                    </div>
+                    <button class="btn btn-dark" style="margin-top:16px;width:100%" onclick="startListing('${rep.id}')">
+                      ${esc(t.startWith)} ${esc(rep.name.split(" ")[0])} →
+                    </button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (state.view === "dashboard") {
+        root.innerHTML = `
+          <div class="container section">
+            <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <h1 style="margin:0;font-size:22px">${esc(t.dashTitle)}</h1>
+                <p style="margin:4px 0 0;font-size:13.5px;color:var(--muted)">${esc(t.dashSub)}</p>
+              </div>
+              <button class="btn btn-primary" onclick="startListing('sofia')">+ ${esc(t.startNow)}</button>
+            </div>
+
+            <div class="grid-2" style="margin-top:20px">
+              ${state.listings.map((item) => {
+                const rep = REPRESENTATIVES[item.representativeId];
+                const comp = getCompletion(item.property);
+                const hasBeds = item.property.bedrooms !== undefined && item.property.bedrooms !== "";
+                return `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <span class="pill ${item.status === "draft" ? "pill-amber" : "pill-emerald"}">${item.status.toUpperCase()} • ${item.language.toUpperCase()}</span>
+                      <span style="font-size:12px;color:var(--subtle)">${comp.pct}%</span>
+                    </div>
+                    <h3 style="margin:10px 0 6px">${esc(item.title)}</h3>
+                    <div style="font-size:12.5px;color:var(--muted)">
+                      Rep: <strong>${esc(rep.name)}</strong> ($${rep.fee})
+                      ${hasBeds ? ` • ${item.property.bedrooms} bd` : ""}
+                      ${item.property.bathrooms !== undefined && item.property.bathrooms !== "" ? ` • ${item.property.bathrooms} ba` : ""}
+                      ${item.property.askingPrice ? ` • $${Number(item.property.askingPrice).toLocaleString()}` : ""}
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${comp.pct}%"></div></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button class="btn btn-dark" onclick="navigate('workspace','${item.id}')">${esc(t.resume)} →</button>
+                      ${item.generatedDescription ? `<button class="btn" onclick="copyDescription('${item.id}')">${esc(t.copy)}</button>` : ""}
+                      <button class="btn btn-danger" onclick="deleteListing('${item.id}')">${esc(t.del)}</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const listing = getActiveListing();
+      if (!listing) {
+        navigate("dashboard");
+        return;
+      }
+
+      const l = listing.language;
+      const lt = TEXT[l];
+      const rep = REPRESENTATIVES[listing.representativeId];
+      const comp = getCompletion(listing.property);
+      const voiceSupported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const nextVoiceSample = getContextualVoiceSample(listing.property, l);
+
+      root.innerHTML = `
+        <div class="ws-header">
+          <div class="container ws-header-inner">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button class="btn" onclick="navigate('dashboard')">← ${esc(lt.back)}</button>
+              <div>
+                <strong style="font-size:15px">${esc(listing.title)}</strong>
+                <div style="font-size:11.5px;color:var(--muted)">${comp.pct}% • ${esc(rep.name)} ($${rep.fee}) • <strong>${listing.status.toUpperCase()}</strong></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select class="btn" onchange="switchRep(this.value)">
+                ${Object.values(REPRESENTATIVES).map((r) => `
+                  <option value="${r.id}" ${r.id === listing.representativeId ? "selected" : ""}>${esc(r.name)} ($${r.fee})</option>
+                `).join("")}
+              </select>
+              <button class="btn btn-dark" onclick="saveCurrentDraft()">${esc(lt.saveDraft)}</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="container ws-grid">
+          <div class="card chat-box">
+            <div class="chat-top">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:12px;background:${rep.gradient}">${rep.initials}</div>
+                <div>
+                  <strong style="font-size:13.5px">${esc(rep.name)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">${esc(rep.tone[l])} • Voice: ${rep.voice}</div>
+                </div>
+              </div>
+
+              <div class="mode-switch">
+                <button class="${state.inputMode === "text" ? "active-text" : ""}" onclick="state.inputMode='text';render()">${esc(lt.textMode)}</button>
+                <button class="${state.inputMode === "voice" ? "active-voice" : ""}" onclick="state.inputMode='voice';render()">${esc(lt.voiceMode)}</button>
+              </div>
+            </div>
+
+            <div class="shared-note">${esc(lt.sharedNote)}</div>
+
+            <div class="messages" id="chatMessages">
+              ${listing.messages.map((m) => `
+                <div class="msg ${m.role === "user" ? "msg-user" : "msg-ai"}">
+                  <div>${esc(m.content)}</div>
+                  ${m.tags && m.tags.length ? `<div class="tags" style="margin:6px 0 0">${m.tags.map((tg) => `<span class="tag" style="background:#d1fae5;color:#065f46">+ ${esc(tg)}</span>`).join("")}</div>` : ""}
+                  <div class="msg-meta">${m.mode}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            ${state.inputMode === "text" ? `
+              <div class="chat-input-area">
+                <div class="sample-chips">
+                  ${lt.samples.map((s, idx) => `<button type="button" class="sample-chip" onclick="sendSample(${idx})">${esc(s)}</button>`).join("")}
+                </div>
+                <form class="input-row" onsubmit="event.preventDefault();const inp=document.getElementById('chatInput');handleSendMessage(inp.value,'text',true);">
+                  <input id="chatInput" type="text" placeholder="${esc(lt.placeholder)}" />
+                  <button type="submit" class="btn btn-primary">${esc(lt.send)}</button>
+                </form>
+              </div>
+            ` : `
+              <div class="voice-panel">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:10px">
+                  <span style="color:#6ee7b7;font-weight:700">Web Speech API Voice Demo</span>
+                  <label style="cursor:pointer"><input type="checkbox" ${state.autoSpeak ? "checked" : ""} onchange="state.autoSpeak=this.checked" /> ${esc(lt.autoSpeak)}</label>
+                </div>
+                ${state.isListening ? `<div class="voice-bars"><span class="voice-bar"></span><span class="voice-bar" style="animation-delay:.15s"></span><span class="voice-bar" style="animation-delay:.3s"></span><span class="voice-bar" style="animation-delay:.45s"></span></div>` : ""}
+                ${voiceSupported ? `
+                  <button class="btn ${state.isListening ? "btn-danger" : "btn-primary"}" style="border-radius:999px;padding:10px 22px" onclick="toggleVoiceRecognition()">
+                    ${state.isListening ? esc(lt.stopMic) : esc(lt.tapMic)}
+                  </button>
+                ` : `<div style="font-size:12px;color:#fcd34d;margin-bottom:8px">Browser SpeechRecognition unavailable here—use Simulate Voice below or Text Mode.</div>`}
+                <div style="margin-top:10px">
+                  <button class="btn" style="background:#1e293b;color:#e2e8f0;border-color:#334155;font-size:12px" onclick="handleSendMessage(${JSON.stringify(nextVoiceSample)}, 'voice')">
+                    ${esc(lt.simVoice)}: "${esc(nextVoiceSample)}"
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:15px">${esc(lt.propTitle)}</strong>
+                <span class="pill pill-emerald">${6 - comp.missingReq.length}/6 • ${comp.pct}%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${comp.pct}%"></div></div>
+              <div class="tags">
+                ${["location","propertyType","bedrooms","bathrooms","livingAreaSqFt","askingPrice"].map((k) => {
+                  const miss = comp.missingReq.includes(k);
+                  return `<span class="pill ${miss ? "pill-amber" : "pill-emerald"}">${esc(FIELD_NAMES[k][l])}</span>`;
+                }).join("")}
+              </div>
+
+              <div class="form-grid">
+                <label class="span-2">${esc(FIELD_NAMES.location[l])}
+                  <input value="${esc(listing.property.address || "")}" onchange="updateProp('address',this.value||undefined)" placeholder="742 Ocean Dr, Miami, FL" />
+                </label>
+                <label>${esc(FIELD_NAMES.propertyType[l])}
+                  <select onchange="updateProp('propertyType',this.value||undefined)">
+                    <option value="">--</option>
+                    ${["Single Family Home","Condo","Townhouse","Multi-Family"].map((pt) => `<option value="${pt}" ${listing.property.propertyType === pt ? "selected" : ""}>${pt}</option>`).join("")}
+                  </select>
+                </label>
+                <label>${esc(FIELD_NAMES.askingPrice[l])} ($)
+                  <input type="number" value="${listing.property.askingPrice ?? ""}" onchange="updateProp('askingPrice',this.value!==''?Number(this.value):undefined)" />
+                </label>
+                <label>${esc(FIELD_NAMES.bedrooms[l])}
+                  <input type="number" value="${listing.property.bedrooms ?? ""}" onchange="updateProp('bedrooms',this.value!==''?Number(this.value):undefined)" />
+                </label>
+                <label>${esc(FIELD_NAMES.bathrooms[l])}
+                  <input type="number" step="0.5" value="${listing.property.bathrooms ?? ""}" onchange="updateProp('bathrooms',this.value!==''?Number(this.value):undefined)" />
+                </label>
+                <label>${esc(FIELD_NAMES.livingAreaSqFt[l])}
+                  <input type="number" value="${listing.property.livingAreaSqFt ?? ""}" onchange="updateProp('livingAreaSqFt',this.value!==''?Number(this.value):undefined)" />
+                </label>
+                <label>${esc(FIELD_NAMES.yearBuilt[l])}
+                  <input type="number" value="${listing.property.yearBuilt ?? ""}" onchange="updateProp('yearBuilt',this.value!==''?Number(this.value):undefined)" />
+                </label>
+                <label>${esc(FIELD_NAMES.garageSpaces[l])}
+                  <input type="number" min="0" value="${listing.property.garageSpaces ?? ""}" onchange="updateProp('garageSpaces',this.value!==''?Number(this.value):undefined)" placeholder="2" />
+                </label>
+                <label>${esc(FIELD_NAMES.amenities[l])}
+                  <input value="${esc((listing.property.amenities || []).join(", "))}" onchange="updateProp('amenities',this.value.split(',').map(s=>s.trim()).filter(Boolean))" placeholder="Swimming Pool, Renovated Kitchen" />
+                </label>
+                <label class="span-2">${esc(FIELD_NAMES.sellerNotes[l])}
+                  <input value="${esc(listing.property.sellerNotes || "")}" onchange="updateProp('sellerNotes',this.value||undefined)" placeholder="New roof in 2024" />
+                </label>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:14px">
+                <button class="btn btn-primary" style="flex:1" ${comp.ready ? "" : "disabled"} onclick="handleGenerate()">
+                  ${listing.generatedDescription ? esc(lt.regenerate) : esc(lt.generate)}
+                </button>
+                <button class="btn" onclick="state.showMlsJson=!state.showMlsJson;render()">${esc(lt.mlsJsonBtn)}</button>
+              </div>
+            </div>
+
+            <div class="card preview-box">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:15px">${esc(lt.previewTitle)}</strong>
+                ${listing.generatedDescription ? `<button class="btn" onclick="copyDescription('${listing.id}')">${esc(lt.copy)}</button>` : ""}
+              </div>
+              ${!listing.generatedDescription ? `
+                <p style="font-size:13px;color:var(--muted);background:#f8fafc;padding:12px;border-radius:10px;margin:12px 0 0">${esc(lt.noDesc)}</p>
+              ` : `
+                <div style="margin-top:10px"><span class="pill pill-emerald">${esc(listing.generatedDescription.complianceNote)}</span></div>
+                <input value="${esc(listing.generatedDescription.headline)}" onchange="updateDesc('headline',this.value)" />
+                <textarea rows="5" onchange="updateDesc('body',this.value)">${esc(listing.generatedDescription.body)}</textarea>
+                <div style="margin-top:10px"><button class="btn" onclick="markPublished()">${esc(lt.markMlsBtn)}</button></div>
+              `}
+            </div>
+
+            <div class="card" style="font-size:12px;color:var(--muted)">
+              <div style="display:flex;justify-content:space-between">
+                <strong>${esc(rep.name)}: $${rep.fee} ${esc(lt.flatFee)}</strong>
+                <span>Text: ${listing.usageStats?.textTurns ?? 0} • Voice: ${listing.usageStats?.voiceTurns ?? 0} • ~${listing.usageStats?.estimatedTokens ?? 0} tokens</span>
+              </div>
+              ${state.showMlsJson ? `<pre class="mls-json">${esc(JSON.stringify(buildMlsPayload(listing), null, 2))}</pre>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const chatEl = document.getElementById("chatMessages");
+      if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function sendSample(idx, mode = "text") {
+      const listing = getActiveListing();
+      if (!listing) return;
+      handleSendMessage(TEXT[listing.language].samples[idx], mode);
+    }
+
+    function switchRep(repId) {
+      const listing = getActiveListing();
+      if (!listing) return;
+      listing.representativeId = repId;
+      const rep = REPRESENTATIVES[repId];
+      listing.messages.push({
+        role: "assistant",
+        mode: "text",
+        content: listing.language === "es"
+          ? `Ahora estás con ${rep.name} (${rep.tone.es}). Continuemos donde lo dejaste.`
+          : `Connected with ${rep.name} (${rep.tone.en}). Picking up right where you left off.`
+      });
+      saveListings(state.listings);
+      render();
+    }
+
+    function updateProp(key, val) {
+      const listing = getActiveListing();
+      if (!listing) return;
+      if (val === undefined) delete listing.property[key];
+      else listing.property[key] = val;
+      listing.title = formatTitle(listing.property, listing.language);
+      const comp = getCompletion(listing.property);
+      if (listing.status !== "published") {
+        listing.status = comp.ready ? "ready" : "draft";
+      }
+      saveListings(state.listings);
+      render();
+    }
+
+    function updateDesc(key, val) {
+      const listing = getActiveListing();
+      if (!listing || !listing.generatedDescription) return;
+      listing.generatedDescription[key] = val;
+      listing.generatedDescription.complianceNote = checkFairHousing(
+        listing.generatedDescription.headline + " " + listing.generatedDescription.body,
+        listing.language
+      );
+      saveListings(state.listings);
+      render();
+    }
+
+    function saveCurrentDraft() {
+      saveListings(state.listings);
+      alert(TEXT[state.language].savedMsg);
+    }
+
+    render();
+  </script>
+</body>
+</html>

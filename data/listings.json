@@ -1,0 +1,122 @@
+[
+  {
+    "id": "demo-coral-gables-draft",
+    "title": "3-Bed Single Family Home in Coral Gables, FL",
+    "status": "draft",
+    "language": "en",
+    "representativeId": "sofia",
+    "ownerEmail": "homeowner@estatevexa.ai",
+    "property": {
+      "city": "Coral Gables",
+      "state": "FL",
+      "propertyType": "Single Family Home",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "yearBuilt": 2016,
+      "amenities": [
+        "Swimming Pool",
+        "Renovated Kitchen"
+      ]
+    },
+    "generatedDescription": null,
+    "messages": [
+      {
+        "id": "seed-msg-1",
+        "role": "assistant",
+        "content": "Hi there! I'm Sofia, and I'm so excited to help you showcase your home today. Don't worry—we'll take this step by step. First, where is your property located?",
+        "timestamp": "2026-12-28T07:21:18.660Z",
+        "mode": "text"
+      },
+      {
+        "id": "seed-msg-2",
+        "role": "user",
+        "content": "It's a 3 bedroom, 2 bath single family home in Coral Gables, FL, built in 2016 with a pool and renovated kitchen.",
+        "timestamp": "2026-12-28T07:21:18.660Z",
+        "mode": "text"
+      },
+      {
+        "id": "seed-msg-3",
+        "role": "assistant",
+        "content": "Awesome! I saved Coral Gables, FL, Single Family Home, 3 beds, 2 baths, Built 2016, Swimming Pool, Renovated Kitchen. What's the approximate living area in square feet?",
+        "timestamp": "2026-12-28T07:21:18.660Z",
+        "mode": "text",
+        "extractedSummary": [
+          "Coral Gables, FL",
+          "3 beds",
+          "2 baths",
+          "Built 2016",
+          "Swimming Pool"
+        ]
+      }
+    ],
+    "usageStats": {
+      "textTurns": 1,
+      "voiceTurns": 0,
+      "estimatedTokens": 320
+    },
+    "createdAt": "2026-12-28T07:21:18.660Z",
+    "updatedAt": "2026-12-28T07:21:18.660Z"
+  },
+  {
+    "id": "demo-brickell-condo-es",
+    "title": "Propiedad de 2 hab. en 1100 Brickell Bay Dr, Miami, FL",
+    "status": "ready",
+    "language": "es",
+    "representativeId": "isabella",
+    "ownerEmail": "homeowner@estatevexa.ai",
+    "property": {
+      "address": "1100 Brickell Bay Dr, Miami, FL",
+      "city": "Miami",
+      "state": "FL",
+      "propertyType": "Condo",
+      "bedrooms": 2,
+      "bathrooms": 2.5,
+      "livingAreaSqFt": 1480,
+      "askingPrice": 685000,
+      "yearBuilt": 2020,
+      "garageSpaces": 1,
+      "amenities": [
+        "Balcón / Terraza",
+        "Frente al Agua"
+      ]
+    },
+    "generatedDescription": {
+      "headline": "Condominio de 2 Habitaciones y 2.5 Baños en 1100 Brickell Bay Dr, Miami, FL",
+      "body": "Presentamos este excelente condominio ubicado en 1100 Brickell Bay Dr, Miami, FL, que ofrece 2 habitaciones y 2.5 baños con aproximadamente 1,480 pies cuadrados de espacio habitable. Construido en 2020, la propiedad combina funcionalidad y diseño bien aprovechado. Incluye estacionamiento en garaje para 1 vehículo. Entre las características confirmadas por el propietario se destacan: Balcón / Terraza, Frente al Agua. Ofrecido en $685,000. Contáctanos hoy para coordinar una visita privada y recibir la ficha completa del MLS.",
+      "highlights": [
+        "2 Habitaciones • 2.5 Baños",
+        "1,480 Pies² Habitables",
+        "Año 2020",
+        "Garaje para 1 Auto",
+        "Precio Solicitado: $685,000",
+        "Balcón / Terraza",
+        "Frente al Agua"
+      ],
+      "complianceNote": "Verificado: Fair Housing + Sin datos inventados (2 habitaciones • 2.5 baños • 1,480 sq ft)",
+      "generatedAt": "2026-12-27T08:21:18.660Z"
+    },
+    "messages": [
+      {
+        "id": "seed-es-1",
+        "role": "assistant",
+        "content": "¡Bienvenido! Soy Isabella Cruz. Cada hogar tiene su historia y estoy aquí para ayudar a que los compradores se enamoren del tuyo con datos reales. ¿Dónde está ubicada tu casa?",
+        "timestamp": "2026-12-27T08:21:18.660Z",
+        "mode": "text"
+      },
+      {
+        "id": "seed-es-2",
+        "role": "user",
+        "content": "Condominio en 1100 Brickell Bay Dr, Miami, FL, 2 habitaciones, 2.5 baños, 1480 pies cuadrados, construida en 2020, garaje para 1 auto, balcón y frente al agua, precio $685,000.",
+        "timestamp": "2026-12-27T08:21:18.660Z",
+        "mode": "voice"
+      }
+    ],
+    "usageStats": {
+      "textTurns": 0,
+      "voiceTurns": 1,
+      "estimatedTokens": 480
+    },
+    "createdAt": "2026-12-27T08:21:18.660Z",
+    "updatedAt": "2026-12-27T08:21:18.660Z"
+  }
+]
